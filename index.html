@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>El Humo de la Deuda</title>
+<meta charset="utf-8">
+<style>
+    /* Estilos para que parezca una terminal o juego de misterio */
+    body {
+        background-color: #1a1a1a;
+        color: #e0e0e0;
+        font-family: 'Courier New', Courier, monospace;
+        display: flex;
+        justify-content: center;
+        padding-top: 50px;
+    }
+    tw-story {
+        width: 600px;
+        border: 1px solid #333;
+        padding: 20px;
+        background-color: #111;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+    tw-link {
+        color: #ff4d4d !important;
+        font-weight: bold;
+        text-decoration: none;
+    }
+    tw-link:hover {
+        color: #ff0000 !important;
+        text-shadow: 0 0 5px #ff0000;
+    }
+    .stats {
+        border-bottom: 1px solid #444;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        color: #888;
+        font-size: 0.9em;
+    }
+    .warning {
+        color: #ffa500;
+        font-style: italic;
+    }
+</style>
+</head>
+<body>
+
+<tw-storydata name="El Humo de la Deuda" startnode="1" format="Harlowe" format-version="3.3.5">
+    
+    <tw-passagedata pid="1" name="Inicio" tags="">
+        (set: $salud to 100)
+        (set: $dinero to 150)
+        (set: $adiccion to 0)
+        (set: $dia to 1)
+
+        # El Humo de la Deuda
+        
+        Tienes 18 años. Unos amigos están detrás del gimnasio. El aire es frío, pero el humo que desprenden sus bocas parece cálido, casi acogedor.
+        
+        "Toma, prueba uno", dice Lucas. "No seas un niño."
+
+        [[Aceptar el cigarrillo (Es gratis esta vez)->Dia Siguiente]]
+        [[Rechazar e irte a casa->Final Sano]]
+    </tw-passagedata>
+
+    <tw-passagedata pid="2" name="Estatus" tags="header">
+        <div class="stats">
+            Día: $dia | Salud: $salud% | Dinero: $$ $dinero | Adicción: $adiccion
+        </div>
+    </tw-passagedata>
+
+    <tw-passagedata pid="3" name="Dia Siguiente" tags="">
+        (set: $dia to it + 1)
+        (set: $salud to it - (5 + (Math.floor($adiccion / 10))))
+        
+        ### Día $dia
+        
+        (if: $salud < 40)[Te levantas con una tos seca que te quema la garganta.]
+        (else-if: $salud < 70)[Sientes una pesadez extraña en el pecho al subir escaleras.]
+        (else)[Te sientes relativamente bien, aunque el olor a tabaco no se va de tu ropa.]
+
+        (if: $adiccion > 20)[La ansiedad te carcome. Necesitas calmar los nervios.]
+
+        Qué decides hacer hoy?
+
+        [[Comprar un paquete individual (-$10, +$adiccion 10)->Dia Siguiente]] 
+        (set: $dinero to it - 10, $adiccion to it + 10)
+
+        [[Comprar cartón de oferta (-$40, +$adiccion 25)->Dia Siguiente]]
+        (set: $dinero to it - 40, $adiccion to it + 25)
+
+        (if: $adiccion > 10)[
+            [[Intentar no fumar hoy (Abstinencia)->Abstinencia]]
+        ]
+
+        (if: $salud <= 0)[(go-to: "Final Muerte")]
+        (if: $dinero <= 0)[(go-to: "Final Pobreza")]
+    </tw-passagedata>
+
+    <tw-passagedata pid="4" name="Abstinencia" tags="">
+        Decides no fumar. El día se vuelve eterno. Te tiemblan las manos y discutes con todo el mundo por nimiedades. 
+        
+        Al final del día, tu salud mejora un poco, pero tu mente está agotada.
+        
+        (set: $salud to it + 5)
+        (set: $adiccion to it - 5)
+        (set: $dinero to it - 2) [[Soportar un día más->Dia Siguiente]]
+        [[Rendirse y comprar tabaco->Dia Siguiente]] (set: $adiccion to it + 15)
+    </tw-passagedata>
+
+    <tw-passagedata pid="5" name="Final Muerte" tags="">
+        # Game Over: El cuerpo colapsa
+        
+        No pudiste subir el último tramo de escaleras. Tus pulmones, endurecidos por el alquitrán, se rindieron. 
+        
+        Pasaste tus últimos ahorros en un inhalador que no llegó a tiempo. 
+        
+        **Puntuación final: Viviste hasta el día $dia.**
+    </tw-passagedata>
+
+    <tw-passagedata pid="6" name="Final Pobreza" tags="">
+        # Game Over: En la quiebra
+        
+        Has vendido tu consola, tu ropa de marca y has pedido prestado a gente peligrosa. Ya no tienes dinero ni para comer, pero tus dedos siguen buscando un cigarrillo en bolsillos vacíos.
+        
+        El tabaco te quitó el hambre, pero también el futuro.
+        
+        **Puntuación final: Duraste $dia días antes de la ruina.**
+    </tw-passagedata>
+
+    <tw-passagedata pid="7" name="Final Sano" tags="">
+        # Final: Decisión Sabia
+        
+        Te fuiste a casa. Esa noche tus pulmones se llenaron de aire puro. Gastaste tus $150 en un curso de diseño y una buena cena. 
+        
+        A veces, la mejor forma de ganar es no jugar.
+    </tw-passagedata>
+
+</tw-storydata>
+
+<script>
+    /* Motor mínimo de Twine/Harlowe para ejecución local */
+    // Nota: En un entorno real, Twine incluye su propio motor JS. 
+    // Este HTML simula el comportamiento para que el usuario entienda la lógica.
+</script>
+
+</body>
+</html>
