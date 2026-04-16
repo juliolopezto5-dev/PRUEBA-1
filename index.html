@@ -1,146 +1,173 @@
-<!DOCTYPE html>
-<html>
+<!<DOCTYPE html>
+<html lang="es">
 <head>
-<title>El Humo de la Deuda</title>
-<meta charset="utf-8">
-<style>
-    /* Estilos para que parezca una terminal o juego de misterio */
-    body {
-        background-color: #1a1a1a;
-        color: #e0e0e0;
-        font-family: 'Courier New', Courier, monospace;
-        display: flex;
-        justify-content: center;
-        padding-top: 50px;
-    }
-    tw-story {
-        width: 600px;
-        border: 1px solid #333;
-        padding: 20px;
-        background-color: #111;
-        box-shadow: 0 0 20px rgba(0,0,0,0.5);
-    }
-    tw-link {
-        color: #ff4d4d !important;
-        font-weight: bold;
-        text-decoration: none;
-    }
-    tw-link:hover {
-        color: #ff0000 !important;
-        text-shadow: 0 0 5px #ff0000;
-    }
-    .stats {
-        border-bottom: 1px solid #444;
-        margin-bottom: 20px;
-        padding-bottom: 10px;
-        color: #888;
-        font-size: 0.9em;
-    }
-    .warning {
-        color: #ffa500;
-        font-style: italic;
-    }
-</style>
+    <meta charset="UTF-8">
+    <title>La Espiral del Humo</title>
+    <style>
+        body {
+            background-color: #0f0f0f;
+            color: #cccccc;
+            font-family: 'Verdana', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        #game-container {
+            width: 90%;
+            max-width: 600px;
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #444;
+            font-size: 0.9em;
+            color: #e74c3c;
+        }
+        .stat-value { color: #fff; font-weight: bold; }
+        h1 { color: #fff; font-size: 1.5em; margin-top: 0; }
+        p { line-height: 1.6; color: #bbb; }
+        .options { margin-top: 30px; }
+        button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1em;
+            transition: background 0.2s;
+        }
+        button:hover { background: #34495e; border-left: 5px solid #e74c3c; }
+        .log { font-style: italic; color: #888; font-size: 0.85em; margin-top: 15px; }
+    </style>
 </head>
 <body>
 
-<tw-storydata name="El Humo de la Deuda" startnode="1" format="Harlowe" format-version="3.3.5">
-    
-    <tw-passagedata pid="1" name="Inicio" tags="">
-        (set: $salud to 100)
-        (set: $dinero to 150)
-        (set: $adiccion to 0)
-        (set: $dia to 1)
-
-        # El Humo de la Deuda
-        
-        Tienes 18 años. Unos amigos están detrás del gimnasio. El aire es frío, pero el humo que desprenden sus bocas parece cálido, casi acogedor.
-        
-        "Toma, prueba uno", dice Lucas. "No seas un niño."
-
-        [[Aceptar el cigarrillo (Es gratis esta vez)->Dia Siguiente]]
-        [[Rechazar e irte a casa->Final Sano]]
-    </tw-passagedata>
-
-    <tw-passagedata pid="2" name="Estatus" tags="header">
-        <div class="stats">
-            Día: $dia | Salud: $salud% | Dinero: $$ $dinero | Adicción: $adiccion
-        </div>
-    </tw-passagedata>
-
-    <tw-passagedata pid="3" name="Dia Siguiente" tags="">
-        (set: $dia to it + 1)
-        (set: $salud to it - (5 + (Math.floor($adiccion / 10))))
-        
-        ### Día $dia
-        
-        (if: $salud < 40)[Te levantas con una tos seca que te quema la garganta.]
-        (else-if: $salud < 70)[Sientes una pesadez extraña en el pecho al subir escaleras.]
-        (else)[Te sientes relativamente bien, aunque el olor a tabaco no se va de tu ropa.]
-
-        (if: $adiccion > 20)[La ansiedad te carcome. Necesitas calmar los nervios.]
-
-        Qué decides hacer hoy?
-
-        [[Comprar un paquete individual (-$10, +$adiccion 10)->Dia Siguiente]] 
-        (set: $dinero to it - 10, $adiccion to it + 10)
-
-        [[Comprar cartón de oferta (-$40, +$adiccion 25)->Dia Siguiente]]
-        (set: $dinero to it - 40, $adiccion to it + 25)
-
-        (if: $adiccion > 10)[
-            [[Intentar no fumar hoy (Abstinencia)->Abstinencia]]
-        ]
-
-        (if: $salud <= 0)[(go-to: "Final Muerte")]
-        (if: $dinero <= 0)[(go-to: "Final Pobreza")]
-    </tw-passagedata>
-
-    <tw-passagedata pid="4" name="Abstinencia" tags="">
-        Decides no fumar. El día se vuelve eterno. Te tiemblan las manos y discutes con todo el mundo por nimiedades. 
-        
-        Al final del día, tu salud mejora un poco, pero tu mente está agotada.
-        
-        (set: $salud to it + 5)
-        (set: $adiccion to it - 5)
-        (set: $dinero to it - 2) [[Soportar un día más->Dia Siguiente]]
-        [[Rendirse y comprar tabaco->Dia Siguiente]] (set: $adiccion to it + 15)
-    </tw-passagedata>
-
-    <tw-passagedata pid="5" name="Final Muerte" tags="">
-        # Game Over: El cuerpo colapsa
-        
-        No pudiste subir el último tramo de escaleras. Tus pulmones, endurecidos por el alquitrán, se rindieron. 
-        
-        Pasaste tus últimos ahorros en un inhalador que no llegó a tiempo. 
-        
-        **Puntuación final: Viviste hasta el día $dia.**
-    </tw-passagedata>
-
-    <tw-passagedata pid="6" name="Final Pobreza" tags="">
-        # Game Over: En la quiebra
-        
-        Has vendido tu consola, tu ropa de marca y has pedido prestado a gente peligrosa. Ya no tienes dinero ni para comer, pero tus dedos siguen buscando un cigarrillo en bolsillos vacíos.
-        
-        El tabaco te quitó el hambre, pero también el futuro.
-        
-        **Puntuación final: Duraste $dia días antes de la ruina.**
-    </tw-passagedata>
-
-    <tw-passagedata pid="7" name="Final Sano" tags="">
-        # Final: Decisión Sabia
-        
-        Te fuiste a casa. Esa noche tus pulmones se llenaron de aire puro. Gastaste tus $150 en un curso de diseño y una buena cena. 
-        
-        A veces, la mejor forma de ganar es no jugar.
-    </tw-passagedata>
-
-</tw-storydata>
+<div id="game-container">
+    <div class="stats-bar">
+        <span>Salud: <span id="salud" class="stat-value">100</span>%</span>
+        <span>Dinero: $<span id="dinero" class="stat-value">200</span></span>
+        <span>Adicción: <span id="adiccion" class="stat-value">0</span></span>
+    </div>
+    <div id="escena">
+        <h1 id="titulo">El Primer Cigarro</h1>
+        <p id="descripcion">Estás fuera de la fiesta. Hace frío. Un conocido te ofrece un cigarrillo. "Relaja", dice.</p>
+        <div id="opciones" class="options"></div>
+        <p id="log" class="log"></p>
+    </div>
+</div>
 
 <script>
-    /* Motor mínimo de Twine/Harlowe para ejecución local */
-    // Nota: En un entorno real, Twine incluye su propio motor JS. 
-    // Este HTML simula el comportamiento para que el usuario entienda la lógica.
+    // Variables de estado
+    let salud = 100;
+    let dinero = 200;
+    let adiccion = 0;
+    let dia = 1;
+
+    const desc = document.getElementById('descripcion');
+    const tit = document.getElementById('titulo');
+    const opt = document.getElementById('opciones');
+    const log = document.getElementById('log');
+
+    function actualizarStats() {
+        document.getElementById('salud').innerText = Math.max(0, salud);
+        document.getElementById('dinero').innerText = Math.max(0, dinero);
+        document.getElementById('adiccion').innerText = adiccion;
+
+        if (salud <= 0) finalizar("Tu cuerpo ha dicho basta. El daño pulmonar es irreversible y no te quedan fuerzas. Has muerto.");
+        if (dinero <= 0) finalizar("Te has quedado sin un céntimo. Has vendido tus pertenencias por una calada. Estás solo y en la calle.");
+    }
+
+    function render(texto, opciones, mensajeLog = "") {
+        desc.innerText = texto;
+        log.innerText = mensajeLog;
+        opt.innerHTML = '';
+        opciones.forEach(o => {
+            const btn = document.createElement('button');
+            btn.innerText = o.texto;
+            btn.onclick = o.accion;
+            opt.appendChild(btn);
+        });
+        actualizarStats();
+    }
+
+    function buclePrincipal() {
+        dia++;
+        // La salud baja según la adicción
+        let dano = 5 + Math.floor(adiccion / 5);
+        salud -= dano;
+        
+        tit.innerText = "Día " + dia;
+        let texto = "La ansiedad crece. ";
+        if (salud < 50) texto += "Te cuesta respirar profundamente. ";
+        if (adiccion > 30) texto += "Tus dedos tiemblan si no fumas. ";
+
+        render(texto, [
+            {
+                texto: "Comprar tabaco barato (-$15, +10 Adicción)",
+                accion: () => {
+                    dinero -= 15;
+                    adiccion += 10;
+                    buclePrincipal();
+                }
+            },
+            {
+                texto: "Comprar tabaco premium (-$30, +15 Adicción, -Dano)",
+                accion: () => {
+                    dinero -= 30;
+                    adiccion += 15;
+                    salud += 2; // El filtro "ayuda" psicológicamente
+                    buclePrincipal();
+                }
+            },
+            {
+                texto: "Intentar dejarlo hoy (Salud +5, Adicción -5, ansiedad extrema)",
+                accion: () => {
+                    salud += 5;
+                    adiccion -= 5;
+                    render("El día es una tortura. No puedes concentrarte.", [
+                        { texto: "Continuar al día siguiente", accion: buclePrincipal }
+                    ], "Has ahorrado dinero, pero la cabeza te va a estallar.");
+                }
+            }
+        ], `El aire tóxico te ha quitado ${dano}% de vida hoy.`);
+    }
+
+    function finalizar(mensaje) {
+        tit.innerText = "FIN DEL CAMINO";
+        desc.innerText = mensaje;
+        opt.innerHTML = '<button onclick="location.reload()">Reintentar</button>';
+    }
+
+    // Inicio del juego
+    render("El humo entra en tus pulmones por primera vez. No te gusta el sabor, pero te sientes 'mayor'.", [
+        { 
+            texto: "Aceptar el cigarro (Gratis)", 
+            accion: () => { 
+                adiccion += 5; 
+                buclePrincipal(); 
+            } 
+        },
+        { 
+            texto: "Rechazar e irte", 
+            accion: () => { 
+                finalizar("Decidiste que no valía la pena. Conservas tus ahorros y tu salud. Ganaste.");
+            } 
+        }
+    ]);
 </script>
 
 </body>
